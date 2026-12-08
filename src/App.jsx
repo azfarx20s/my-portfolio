@@ -30,7 +30,6 @@ const App = () => {
   const projects = [
     {
       title: "Campus Connect",
-      role: "Lead Frontend Engineer",
       tech: "React, Vite, Tailwind CSS, Vercel",
       problem: "University students lacked a centralized, responsive web platform to organize and showcase project deliverables cleanly across devices.",
       process: "Architected a modular, component-driven React application with Tailwind CSS for consistent styling and Git-integrated CI/CD deployment on Vercel.",
@@ -41,13 +40,32 @@ const App = () => {
     },
     {
       title: "Faculty Web Portal",
-      role: "Full-Stack & Database Developer",
       tech: "PHP, MySQL, HTML5, Custom CSS",
       problem: "Manual handling of faculty records, announcements, and departmental information lacked centralized access control and structured organization.",
       process: "Built a dynamic web portal using PHP and MySQL featuring role-based authentication, dedicated faculty dashboards, and structured database routing.",
       challenges: "Designing secure session handling and clean relational database schemas to separate administrative privileges from standard faculty views.",
       outcome: "Streamlined faculty data management with reliable authentication, organized dashboards, and fast database-driven page rendering.",
       repo: "https://github.com/azfarx20s/fet-faculty-portal",
+      demo: ""
+    },
+    {
+      title: "TaskFlow",
+      tech: "Node.js, Express, MySQL, JavaScript (ES6+), HTML5, CSS3",
+      problem: "Managing multi-stage tasks across shifting priorities lacked real-time status visibility and persistent database storage without heavy frontend framework overhead.",
+      process: "Engineered a RESTful CRUD API with Node.js and Express backed by an auto-initialized MySQL schema, paired with an asynchronous Vanilla JS client using async/await fetch calls.",
+      challenges: "Synchronizing live summary counters, status filters, and keyword search immediately after Create, Update, and Delete database mutations.",
+      outcome: "Delivered a responsive task management dashboard with instant filtering, modal editing, and reliable relational persistence in MySQL.",
+      repo: "https://github.com/azfarx20s/progree-task3-dashboard",
+      demo: ""
+    },
+    {
+      title: "VaultGear",
+      tech: "Node.js, Express, MySQL, JWT, bcryptjs, Stripe API",
+      problem: "E-commerce checkout pipelines require secure credential hashing, session-persistent shopping carts, and strict inventory safeguards against overselling.",
+      process: "Built JWT-based user authentication with bcrypt password hashing, user-scoped MySQL cart persistence, and a Stripe payment sandbox checkout workflow.",
+      challenges: "Ensuring product stock counts decrement atomically only upon confirmed payment so concurrent checkouts never produce negative inventory.",
+      outcome: "Implemented transactional order processing in MySQL (FOR UPDATE) that records orders, clears user carts, and updates live catalog stock atomically.",
+      repo: "https://github.com/azfarx20s/progree-task4-ecommerce",
       demo: ""
     }
   ];
@@ -201,7 +219,7 @@ const App = () => {
       </nav>
 
       {/* --- HOME / HERO --- */}
-      <header id="home" className="min-h-[100dvh] flex flex-col justify-center md:justify-end md:pb-24 pt-32 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
+      <header id="home" className="min-h-dvh flex flex-col justify-center md:justify-end md:pb-24 pt-32 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-8">
           <div className="max-w-5xl">
             <div className="overflow-hidden leading-tight pb-2 md:pb-4">
@@ -216,15 +234,15 @@ const App = () => {
             </div>
           </div>
 
-          <div className="fade-in-up will-change-transform flex-shrink-0 mb-2">
-           <img
-  src="/profile.jpeg"
-  alt="Muhammad Azfar - Software Engineer"
-  onError={(e) => {
-    e.currentTarget.src = "https://ui-avatars.com/api/?name=Muhammad+Azfar&background=20140F&color=FF5A1F&size=256&bold=true";
-  }}
-  className="w-28 h-28 md:w-36 md:h-36 rounded-full object-cover border border-[#39241A]"
-/>
+          <div className="fade-in-up will-change-transform shrink-0 mb-2">
+            <img
+              src="/profile.jpeg"
+              alt="Muhammad Azfar - Software Engineer"
+              onError={(e) => {
+                e.currentTarget.src = "https://ui-avatars.com/api/?name=Muhammad+Azfar&background=20140F&color=FF5A1F&size=256&bold=true";
+              }}
+              className="w-28 h-28 md:w-36 md:h-36 rounded-full object-cover border border-[#39241A]"
+            />
           </div>
         </div>
 
@@ -343,7 +361,6 @@ const App = () => {
         <div id="projects-section" className="space-y-12">
           {projects.map((project, idx) => (
             <div key={idx} className="scroll-fade will-change-transform p-8 md:p-12 rounded-3xl bg-[#141210] border border-[#39241A] hover:border-[#FF5A1F]/50 transition-colors duration-500">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#FF5A1F] block mb-3">{project.role}</span>
               <h3 className="text-3xl md:text-4xl font-bold text-[#F4F0EB] mb-2">{project.title}</h3>
               <p className="text-sm text-[#70645D] mb-8">{project.tech}</p>
 
@@ -401,7 +418,7 @@ const App = () => {
                   href={ach.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-shrink-0 inline-flex items-center text-xs font-bold uppercase tracking-widest px-5 py-3 rounded-full border border-[#39241A] text-[#F4F0EB] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors duration-300"
+                  className="shrink-0 inline-flex items-center text-xs font-bold uppercase tracking-widest px-5 py-3 rounded-full border border-[#39241A] text-[#F4F0EB] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors duration-300"
                 >
                   View Proof &#8599;
                 </a>
@@ -429,7 +446,7 @@ const App = () => {
             className="flex overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing w-full"
           >
             {[...Array(10)].map((_, blockId) => (
-              <div key={`block-${blockId}`} className="flex gap-6 pr-6 w-max flex-shrink-0">
+              <div key={`block-${blockId}`} className="flex gap-6 pr-6 w-max shrink-0">
                 {certificates.map((cert, idx) => (
                   <a
                     href={cert.link}
@@ -437,11 +454,11 @@ const App = () => {
                     rel="noreferrer"
                     key={`cert-${blockId}-${idx}`}
                     style={{ transform: 'translateZ(0)' }}
-                    className="flex-shrink-0 w-80 p-6 rounded-2xl bg-[#141210] border border-[#39241A] hover:border-[#FF5A1F] hover:bg-[#20140F] transition-colors duration-300 group flex flex-col justify-between"
+                    className="shrink-0 w-80 p-6 rounded-2xl bg-[#141210] border border-[#39241A] hover:border-[#FF5A1F] hover:bg-[#20140F] transition-colors duration-300 group flex flex-col justify-between"
                   >
                     <div className="flex justify-between items-start mb-6">
                       <span className="text-xs font-bold uppercase tracking-widest text-[#70645D]">{cert.issuer}</span>
-                      <span className="text-[#FF5A1F] opacity-0 group-hover:opacity-100 transform translate-x-[-10px] group-hover:translate-x-0 transition-all duration-300">&#8599;</span>
+                      <span className="text-[#FF5A1F] opacity-0 group-hover:opacity-100 transform -translate-x-2.5 group-hover:translate-x-0 transition-all duration-300">&#8599;</span>
                     </div>
                     <h3 className="text-lg font-medium text-[#F4F0EB] leading-snug">{cert.title}</h3>
                   </a>
@@ -496,7 +513,7 @@ const App = () => {
         </div>
 
         <p className="scroll-fade will-change-transform text-xl font-light text-[#A6A09B] mb-12 max-w-md">
-         Available for software engineering opportunities and collaborations.
+          Available for software engineering opportunities and collaborations.
         </p>
 
         <a
