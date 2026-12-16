@@ -14,18 +14,24 @@ const App = () => {
     { category: "Languages", items: ["JavaScript (ES6+)", "Java", "C++", "Python", "PHP"] },
     { category: "Frontend", items: ["React.js", "Tailwind CSS", "HTML5", "CSS3"] },
     { category: "Backend & Databases", items: ["MySQL", "RESTful APIs", "Database Architecture", "OpenSSL & Security"] },
-    { category: "Parallel & Distributed", items: ["Multithreading", "Socket Programming", "Distributed Systems", "Linux & VirtualBox"] },
     { category: "Developer Tools", items: ["Git & GitHub", "VS Code", "XAMPP", "Figma"] }
   ];
 
   const experiences = [
     {
+      role: "Full Stack Development Intern",
+      company: "Progree",
+      period: "Nov – Dec 2026",
+      desc: "Built end-to-end full-stack web applications using Node.js, Express, MySQL, and JavaScript (ES6+), implementing RESTful APIs, JWT authentication, and responsive user interfaces."
+    },
+    {
       role: "Web Development Intern",
       company: "Zynvex Solutions",
-      period: "2026",
+      period: "Sept - Oct 2026",
       desc: "Developed responsive frontend interfaces, debugged full-stack web modules, and collaborated on production deliverables using modern web standards."
     }
   ];
+
 
   const projects = [
     {
@@ -80,6 +86,7 @@ const App = () => {
   ];
 
   const certificates = [
+    { title: "Full Stack Development Internship", issuer: "Progree", link: "/progree-cert.jpeg" },
     { title: "Getting started with AWS and Cloud Computing", issuer: "AWS Student Builder Group - University of Sindh", link: "/aws-cloud-cert.jpeg" },
     { title: "Generative AI Mastermind", issuer: "Outskill", link: "/outskill-genai-cert.jpeg" },
     { title: "NASA Space Apps Challenge 2026 - Galactic Problem Solver", issuer: "NASA", link: "/certificate_azfarqa_2026__n_a_s_a__space__apps__challenge.jpeg" },
@@ -95,7 +102,15 @@ const App = () => {
     { title: "Entrepreneurship", issuer: "IdeaGist", link: "https://quiz.ideagist.com/ideagist-certificate?cert_hash=b89f5278fb77ebb9" }
   ];
 
-  const recommendations = [
+ const recommendations = [
+    {
+      name: "Umar Mushtaq",
+      designation: "Founder & CEO",
+      organization: "Progree",
+      date: "December 15, 2026",
+      text: "He/She exhibited performance in this role and made a valuable contribution to our organization during the internship period. He/She has excellent analytical skills and quickly acquired new skills and adeptly adapted to emerging technologies, demonstrating a high level of productivity... Progree wholeheartedly recommend him/her for any future endeavor.",
+      pdfFile: "/progree-recommendation.jpeg"
+    },
     {
       name: "Moazzam Azam",
       designation: "General Operations Manager",
@@ -105,6 +120,8 @@ const App = () => {
       pdfFile: "/Zynvex Recommendation Letter.pdf"
     }
   ];
+  
+  
 
   useEffect(() => {
     let animationId;
@@ -248,7 +265,7 @@ const App = () => {
 
         <div className="fade-in-up will-change-transform flex flex-col md:flex-row gap-8 justify-between items-start md:items-end border-t border-[#39241A] pt-8 mt-4">
           <p className="text-xl md:text-2xl font-light text-[#A6A09B] max-w-xl leading-relaxed">
-            Software Engineer &amp; Full-Stack Developer building scalable web applications, distributed systems, and intuitive digital interfaces.
+           Full-Stack Developer specializing in end-to-end web applications, clean RESTful APIs, and responsive user interfaces.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <a
@@ -276,9 +293,9 @@ const App = () => {
           </div>
           <div className="md:w-2/3 space-y-16">
             <div className="scroll-fade will-change-transform space-y-8 text-2xl md:text-3xl font-light leading-snug text-[#A6A09B]">
-              <p>
-                I am Muhammad Azfar, a <span className="text-[#FF5A1F] font-semibold">Software Engineer</span> based in Pakistan with a strong interest in full-stack development, distributed computing, and system security.
-              </p>
+              <p className="text-xl md:text-2xl font-light text-[#A6A09B] max-w-xl leading-relaxed">
+  Full-Stack Developer specializing in end-to-end web applications, clean RESTful APIs, and responsive user interfaces.
+</p>
               <p>
                 My strength lies in turning complex backend requirements into clean, modular, and fast user interfaces. I value structured problem-solving, continuous learning, and practical engineering.
               </p>
