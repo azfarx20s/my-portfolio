@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const App = () => {
   const appRef = useRef(null);
@@ -31,7 +32,6 @@ const App = () => {
       desc: "Developed responsive frontend interfaces, debugged full-stack web modules, and collaborated on production deliverables using modern web standards."
     }
   ];
-
 
   const projects = [
     {
@@ -102,7 +102,7 @@ const App = () => {
     { title: "Entrepreneurship", issuer: "IdeaGist", link: "https://quiz.ideagist.com/ideagist-certificate?cert_hash=b89f5278fb77ebb9" }
   ];
 
- const recommendations = [
+  const recommendations = [
     {
       name: "Umar Mushtaq",
       designation: "Founder & CEO",
@@ -120,73 +120,137 @@ const App = () => {
       pdfFile: "/Zynvex Recommendation Letter.pdf"
     }
   ];
-  
-  
 
   useEffect(() => {
-    let animationId;
-    let setupTimeout;
-
-    const scrollMarquee = () => {
-      if (marqueeRef.current && !isPaused.current) {
-        marqueeRef.current.scrollLeft += 1;
-      }
-      animationId = requestAnimationFrame(scrollMarquee);
-    };
-
-    setupTimeout = setTimeout(() => {
-      if (marqueeRef.current) {
-        const singleBlockWidth = marqueeRef.current.scrollWidth / 10;
-        marqueeRef.current.scrollLeft = singleBlockWidth * 4;
-      }
-      animationId = requestAnimationFrame(scrollMarquee);
-    }, 500);
+    let isMounted = true;
+    const splits = [];
 
     const ctx = gsap.context(() => {
-      const heroTimeline = gsap.timeline();
-      heroTimeline
-        .fromTo(".nav-fade", { opacity: 0, y: -15 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: "power3.out", delay: 0.2 })
-        .fromTo(".mask-reveal", { y: "110%" }, { y: "0%", duration: 1.4, stagger: 0.15, ease: "expo.out" }, "-=0.8")
-        .fromTo(".fade-in-up", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, "-=0.8");
-
-      gsap.utils.toArray(".scroll-mask-container").forEach((container) => {
-        const text = container.querySelector(".scroll-mask-reveal");
-        gsap.fromTo(text,
-          { y: "110%" },
-          {
-            y: "0%",
-            ease: "expo.out",
-            duration: 1.5,
-            scrollTrigger: {
-              trigger: container,
-              start: "top 85%",
-            }
-          }
-        );
+      // Hero & Nav entrance animations
+      gsap.from(".nav-fade", {
+        y: -20,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "transform"
       });
 
-      gsap.utils.toArray(".scroll-fade").forEach((element) => {
-        gsap.fromTo(element,
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.2,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: element,
-              start: "top 85%",
-            }
+      gsap.from(".mask-reveal", {
+        yPercent: 110,
+        duration: 1,
+        stagger: 0.12,
+        ease: "power4.out",
+        delay: 0.1
+      });
+
+      gsap.from(".fade-in-up", {
+        y: 30,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: "power3.out",
+        delay: 0.35
+      });
+
+      // Scroll-triggered fade reveals for cards & blocks
+      gsap.utils.toArray(".scroll-fade").forEach((el) => {
+        gsap.from(el, {
+          y: 32,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none"
           }
-        );
+        });
       });
     }, appRef);
 
+    // SplitText character reveal on section headings (waits for web fonts)
+    const initSplitText = () => {
+      if (!isMounted || !appRef.current) return;
+
+      ctx.add(() => {
+        const targets = appRef.current.querySelectorAll(".split-reveal");
+
+        targets.forEach((el) => {
+          const split = SplitText.create(el, {
+            type: "lines,words,chars",
+            linesClass: "split-line"
+          });
+          splits.push(split);
+
+          gsap.from(split.chars, {
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%",
+              toggleActions: "restart pause resume reverse"
+            },
+            duration: 0.6,
+            ease: "circ.out",
+            yPercent: 110,
+            stagger: 0.02
+          });
+        });
+
+        ScrollTrigger.refresh();
+      });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(initSplitText);
+    } else {
+      initSplitText();
+    }
+
+    // Infinite auto-scrolling certifications marquee
+    const marquee = marqueeRef.current;
+    let rafId;
+    let lastTime = null;
+    let scrollPos = 0;
+
+    if (marquee && marquee.scrollWidth > 0) {
+      scrollPos = (marquee.scrollWidth / 10) * 4;
+      marquee.scrollLeft = scrollPos;
+    }
+
+    const animateMarquee = (timestamp) => {
+      if (lastTime === null) lastTime = timestamp;
+      const safeDelta = Math.min(timestamp - lastTime, 50);
+      lastTime = timestamp;
+
+      if (marquee && marquee.scrollWidth > 0) {
+        const singleBlockWidth = marquee.scrollWidth / 10;
+
+        if (!isPaused.current) {
+          scrollPos += safeDelta * 0.05;
+
+          if (scrollPos <= singleBlockWidth * 2) {
+            scrollPos += singleBlockWidth * 4;
+          } else if (scrollPos >= singleBlockWidth * 8) {
+            scrollPos -= singleBlockWidth * 4;
+          }
+
+          marquee.scrollLeft = scrollPos;
+        } else {
+          scrollPos = marquee.scrollLeft;
+        }
+      }
+
+      rafId = requestAnimationFrame(animateMarquee);
+    };
+
+    rafId = requestAnimationFrame(animateMarquee);
+
     return () => {
-      clearTimeout(setupTimeout);
+      isMounted = false;
+      cancelAnimationFrame(rafId);
       clearTimeout(resumeTimeout.current);
-      cancelAnimationFrame(animationId);
       ctx.revert();
+      splits.forEach((split) => split.revert());
     };
   }, []);
 
@@ -194,6 +258,7 @@ const App = () => {
     if (!marqueeRef.current) return;
     const { scrollLeft, scrollWidth } = marqueeRef.current;
     const singleBlockWidth = scrollWidth / 10;
+    if (singleBlockWidth <= 0) return;
 
     if (scrollLeft <= singleBlockWidth * 2) {
       marqueeRef.current.scrollLeft = scrollLeft + (singleBlockWidth * 4);
@@ -219,6 +284,12 @@ const App = () => {
       <style dangerouslySetInnerHTML={{__html: `
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .split-line {
+          overflow: hidden;
+          padding-bottom: 0.12em;
+          margin-bottom: -0.12em;
+          padding-right: 0.04em;
+        }
       `}} />
 
       {/* --- NAVIGATION --- */}
@@ -265,7 +336,7 @@ const App = () => {
 
         <div className="fade-in-up will-change-transform flex flex-col md:flex-row gap-8 justify-between items-start md:items-end border-t border-[#39241A] pt-8 mt-4">
           <p className="text-xl md:text-2xl font-light text-[#A6A09B] max-w-xl leading-relaxed">
-           Full-Stack Developer specializing in end-to-end web applications, clean RESTful APIs, and responsive user interfaces.
+            Full-Stack Developer specializing in end-to-end web applications, clean RESTful APIs, and responsive user interfaces.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <a
@@ -287,15 +358,15 @@ const App = () => {
       <section id="about" className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A]">
         <div className="flex flex-col md:flex-row gap-12 md:gap-24">
           <div className="md:w-1/3">
-            <div className="sticky top-32 scroll-mask-container overflow-hidden pb-2">
-              <h2 className="scroll-mask-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">About &amp; Objective</h2>
+            <div className="sticky top-32 overflow-hidden pb-2">
+              <h2 className="split-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">About &amp; Objective</h2>
             </div>
           </div>
           <div className="md:w-2/3 space-y-16">
             <div className="scroll-fade will-change-transform space-y-8 text-2xl md:text-3xl font-light leading-snug text-[#A6A09B]">
-              <p className="text-xl md:text-2xl font-light text-[#A6A09B] max-w-xl leading-relaxed">
-  Full-Stack Developer specializing in end-to-end web applications, clean RESTful APIs, and responsive user interfaces.
-</p>
+              <p>
+                I am Muhammad Azfar, a <span className="text-[#FF5A1F] font-semibold">Full-Stack Developer</span> based in Pakistan focused on building end-to-end web applications, RESTful APIs, and reliable backend architectures.
+              </p>
               <p>
                 My strength lies in turning complex backend requirements into clean, modular, and fast user interfaces. I value structured problem-solving, continuous learning, and practical engineering.
               </p>
@@ -304,7 +375,7 @@ const App = () => {
             <div className="scroll-fade will-change-transform border-t border-[#39241A] pt-12">
               <span className="text-sm font-bold uppercase tracking-widest text-[#FF5A1F] block mb-4">Career Objective</span>
               <p className="text-lg md:text-xl font-light text-[#F4F0EB] leading-relaxed">
-                Seeking software engineering roles and collaborative projects where I can apply full-stack development, cloud fundamentals, and parallel/distributed computing principles to build reliable, high-performance software systems.
+                Seeking software engineering roles and collaborative projects where I can apply full-stack development, RESTful API design, and database architecture to build reliable, high-performance web applications.
               </p>
             </div>
 
@@ -322,8 +393,8 @@ const App = () => {
       <section id="skills" className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A]">
         <div className="flex flex-col md:flex-row gap-12 md:gap-24">
           <div className="md:w-1/3">
-            <div className="sticky top-32 scroll-mask-container overflow-hidden pb-2">
-              <h2 className="scroll-mask-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">Technical Skills</h2>
+            <div className="sticky top-32 overflow-hidden pb-2">
+              <h2 className="split-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">Technical Skills</h2>
             </div>
           </div>
           <div className="md:w-2/3 flex flex-col space-y-14">
@@ -350,8 +421,8 @@ const App = () => {
       <section id="experience" className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A]">
         <div className="flex flex-col md:flex-row gap-12 md:gap-24">
           <div className="md:w-1/3">
-            <div className="sticky top-32 scroll-mask-container overflow-hidden pb-2">
-              <h2 className="scroll-mask-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">Experience</h2>
+            <div className="sticky top-32 overflow-hidden pb-2">
+              <h2 className="split-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">Experience</h2>
             </div>
           </div>
           <div className="md:w-2/3 flex flex-col divide-y divide-[#39241A]">
@@ -371,8 +442,8 @@ const App = () => {
 
       {/* --- SELECTED WORKS (DETAILED CASE STUDIES) --- */}
       <section id="work" className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A]">
-        <div className="scroll-mask-container overflow-hidden mb-16 pb-4">
-          <h2 className="scroll-mask-reveal will-change-transform text-4xl md:text-6xl font-bold tracking-tighter text-[#F4F0EB]">Selected Works.</h2>
+        <div className="overflow-hidden mb-16 pb-4">
+          <h2 className="split-reveal will-change-transform text-4xl md:text-6xl font-bold tracking-tighter text-[#F4F0EB]">Selected Works.</h2>
         </div>
 
         <div id="projects-section" className="space-y-12">
@@ -419,8 +490,8 @@ const App = () => {
       <section id="achievements" className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A]">
         <div className="flex flex-col md:flex-row gap-12 md:gap-24">
           <div className="md:w-1/3">
-            <div className="sticky top-32 scroll-mask-container overflow-hidden pb-2">
-              <h2 className="scroll-mask-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">Achievements</h2>
+            <div className="sticky top-32 overflow-hidden pb-2">
+              <h2 className="split-reveal will-change-transform text-3xl font-bold tracking-tight text-[#F4F0EB]">Achievements</h2>
             </div>
           </div>
           <div className="md:w-2/3 space-y-8">
@@ -448,8 +519,8 @@ const App = () => {
       {/* --- CERTIFICATIONS & COURSES --- */}
       <section id="certifications" className="py-32 border-t border-[#39241A] overflow-hidden">
         <div className="scroll-fade will-change-transform">
-          <div className="px-6 md:px-12 max-w-7xl mx-auto mb-16 scroll-mask-container overflow-hidden pb-4">
-            <h2 className="scroll-mask-reveal will-change-transform text-4xl md:text-6xl font-bold tracking-tighter text-[#F4F0EB]">Certifications.</h2>
+          <div className="px-6 md:px-12 max-w-7xl mx-auto mb-16 overflow-hidden pb-4">
+            <h2 className="split-reveal will-change-transform text-4xl md:text-6xl font-bold tracking-tighter text-[#F4F0EB]">Certifications.</h2>
           </div>
 
           <div
@@ -459,7 +530,7 @@ const App = () => {
             onMouseLeave={() => { isPaused.current = false; }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            style={{ WebkitOverflowScrolling: 'touch' }}
+            style={{ WebkitOverflowScrolling: "touch" }}
             className="flex overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing w-full"
           >
             {[...Array(10)].map((_, blockId) => (
@@ -470,7 +541,7 @@ const App = () => {
                     target="_blank"
                     rel="noreferrer"
                     key={`cert-${blockId}-${idx}`}
-                    style={{ transform: 'translateZ(0)' }}
+                    style={{ transform: "translateZ(0)" }}
                     className="shrink-0 w-80 p-6 rounded-2xl bg-[#141210] border border-[#39241A] hover:border-[#FF5A1F] hover:bg-[#20140F] transition-colors duration-300 group flex flex-col justify-between"
                   >
                     <div className="flex justify-between items-start mb-6">
@@ -488,15 +559,15 @@ const App = () => {
 
       {/* --- RECOMMENDATIONS --- */}
       <section className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A]">
-        <div className="scroll-mask-container overflow-hidden mb-16 pb-4">
-          <h2 className="scroll-mask-reveal will-change-transform text-4xl md:text-6xl font-bold tracking-tighter text-[#F4F0EB]">Testimonials.</h2>
+        <div className="overflow-hidden mb-16 pb-4">
+          <h2 className="split-reveal will-change-transform text-4xl md:text-6xl font-bold tracking-tighter text-[#F4F0EB]">Testimonials.</h2>
         </div>
 
         <div className="grid grid-cols-1 gap-8">
           {recommendations.map((rec, idx) => (
             <div key={idx} className="scroll-fade will-change-transform bg-[#20140F] p-10 md:p-14 rounded-3xl border border-[#39241A] flex flex-col md:flex-row gap-12">
               <div className="md:w-2/3">
-                <span className="text-6xl text-[#FF5A1F] font-serif leading-none opacity-50">"</span>
+                <span className="text-6xl text-[#FF5A1F] font-serif leading-none opacity-50">&ldquo;</span>
                 <p className="text-xl md:text-2xl font-light text-[#F4F0EB] leading-relaxed italic mb-8 -mt-4">
                   {rec.text}
                 </p>
@@ -513,7 +584,7 @@ const App = () => {
                   rel="noreferrer"
                   className="inline-flex items-center px-6 py-3 bg-[#2A1B14] text-[#F4F0EB] font-bold text-sm uppercase tracking-widest border border-[#39241A] hover:border-[#FF5A1F] hover:text-[#FF5A1F] rounded-xl transition-colors duration-300"
                 >
-                  View Letter PDF
+                  {rec.pdfFile.toLowerCase().endsWith(".pdf") ? "View Letter PDF" : "View Letter"}
                 </a>
               </div>
             </div>
@@ -523,9 +594,9 @@ const App = () => {
 
       {/* --- CONTACT --- */}
       <section id="contact" className="py-40 px-6 md:px-12 max-w-7xl mx-auto border-t border-[#39241A] flex flex-col items-center text-center">
-        <div className="scroll-mask-container overflow-hidden mb-8 pb-4">
-          <h2 className="scroll-mask-reveal will-change-transform text-5xl md:text-8xl font-bold tracking-tighter text-[#F4F0EB]">
-            Let's talk.
+        <div className="overflow-hidden mb-8 pb-4">
+          <h2 className="split-reveal will-change-transform text-5xl md:text-8xl font-bold tracking-tighter text-[#F4F0EB]">
+            Let&apos;s talk.
           </h2>
         </div>
 
